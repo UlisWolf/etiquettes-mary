@@ -92,6 +92,7 @@
   .etq-setting-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
   .etq-setting-row:last-child{margin-bottom:0;}
   .etq-setting-row label{font-size:13px;color:#e4e0d8;display:flex;align-items:center;gap:8px;cursor:pointer;}
+  .etq-setting-row span{font-size:12.5px;color:#c7ccd1;display:flex;align-items:center;gap:7px;}
   .etq-setting-row input[type="checkbox"]{width:15px;height:15px;accent-color:var(--safety);cursor:pointer;}
   .etq-setting-row input[type="number"]{
     width:64px;background:#1c1f22;border:1px solid #444a50;color:#fff;
@@ -100,6 +101,59 @@
   .etq-setting-row input[type="number"]:focus{outline:none;border-color:var(--safety);}
   .etq-setting-hint{
     font-family:var(--font-mono);font-size:11px;color:#8b9198;margin-top:16px;line-height:1.6;
+  }
+  .etq-setting-row select{
+    background:#1c1f22;border:1px solid #444a50;color:#fff;
+    padding:6px 8px;font-family:var(--font-body);font-size:12.5px;
+  }
+  .etq-setting-row select:focus{outline:none;border-color:var(--safety);}
+  .etq-setting-row input[type="range"]{width:108px;accent-color:var(--safety);cursor:pointer;}
+  .etq-setting-sub{
+    font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:#6b7278;margin:14px 0 9px;border-top:1px solid #30353a;padding-top:12px;
+  }
+  .etq-setting-num{
+    width:58px;background:#1c1f22;border:1px solid #444a50;color:#fff;
+    padding:5px 6px;font-family:var(--font-mono);font-size:12px;text-align:center;
+  }
+  .etq-setting-num:focus{outline:none;border-color:var(--safety);}
+
+  /* apercu interactif (glisser-deposer) */
+  .etq-preview-zone{
+    background:#25292d;padding:24px 26px;margin-bottom:22px;
+    display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;
+  }
+  .etq-preview-side{flex:1 1 240px;min-width:230px;}
+  .etq-preview-side h3{
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--safety);margin:0 0 12px;
+  }
+  .etq-preview-side p{color:#c7ccd1;font-size:13px;line-height:1.6;margin:0 0 16px;}
+  .etq-preview-side .mini-actions{display:flex;flex-wrap:wrap;gap:8px;}
+  .etq-preview-side .mini-actions button{
+    background:none;border:1px solid #4a5057;color:#c7ccd1;padding:8px 14px;
+    font-family:var(--font-body);font-size:12.5px;cursor:pointer;
+  }
+  .etq-preview-side .mini-actions button:hover{border-color:var(--safety);color:#fff;}
+  /* l'etiquette est a sa taille reelle puis agrandie : apercu exact */
+  .etq-preview-stage{
+    position:relative;flex:none;
+    width:calc(70mm * var(--pv-scale,2));
+    height:calc(37mm * var(--pv-scale,2));
+    max-width:100%;
+  }
+  #etq-preview-label{
+    position:relative;width:70mm;height:37mm;margin:0;
+    transform:scale(var(--pv-scale,2));transform-origin:top left;
+    background:#fff;border:1px solid #cfcabf;overflow:hidden;
+    box-shadow:0 6px 16px rgba(0,0,0,.35);
+  }
+  @media (max-width:900px){ .etq-preview-zone{--pv-scale:1.3;} }
+  #etq-preview-label .fld{cursor:grab;outline:1px dashed transparent;}
+  #etq-preview-label .fld:hover{outline-color:rgba(255,106,26,.55);}
+  #etq-preview-label .fld.dragging{cursor:grabbing;outline:1px solid var(--safety);}
+  .etq-preview-tip{
+    font-family:var(--font-mono);font-size:10.5px;color:#8b9198;margin:10px 0 0;letter-spacing:.04em;
   }
 
   /* ---------- FORM D'AJOUT ---------- */
@@ -209,44 +263,71 @@
     width:70mm;height:37mm;
     border:1px solid var(--paper-line);
     position:relative;
-    padding:9px 8px 8px;
-    display:flex;flex-direction:column;justify-content:space-between;
     background:#fff;
     margin:-1px 0 0 -1px;
+    overflow:hidden;
   }
-  .etq-label::before{
-    content:"";position:absolute;top:6px;left:6px;width:5px;height:5px;
-    border-radius:50%;background:var(--paper);box-shadow:0 0 0 1px var(--paper-line) inset;
+  .etq-label .punch-dot{
+    display:var(--punch-show,block);
+    position:absolute;top:6px;left:6px;width:5px;height:5px;
+    border-radius:50%;background:var(--paper);
     border:1px solid var(--paper-line);
   }
-  .etq-label .desig{
+  .etq-label .sep-line{
+    display:var(--sep-show,block);
+    position:absolute;left:var(--sep-x,5%);width:var(--sep-w,90%);
+    top:var(--sep-y,64%);
+    border-top:1px dotted var(--paper-line);
+  }
+  /* chaque champ est librement positionnable (x, y, largeur, alignement) */
+  .etq-label .fld{position:absolute;line-height:1.18;word-break:break-word;}
+  .etq-label .fld-desig{
+    display:var(--desig-show,block);
+    left:var(--desig-x,4%); top:var(--desig-y,10%); width:var(--desig-w,92%);
+    text-align:var(--desig-align,center);
     font-family:var(--font-body);
     font-weight:var(--desig-weight,700);
     font-style:var(--desig-style,normal);
     font-size:var(--desig-size,9pt);
-    text-align:center;line-height:1.2;
-    text-transform:uppercase;letter-spacing:.01em;
-    padding:0 6px;word-break:break-word;
+    text-transform:var(--desig-case,uppercase);
+    letter-spacing:.01em;color:var(--ink);
   }
-  .etq-label .bottom-row{
-    display:flex;justify-content:space-between;align-items:center;
-    border-top:1px dotted var(--paper-line);padding-top:5px;margin-top:6px;
-  }
-  .etq-label .ref{
+  .etq-label .fld-ref{
+    display:var(--ref-show,block);
+    left:var(--ref-x,5%); top:var(--ref-y,72%); width:var(--ref-w,45%);
+    text-align:var(--ref-align,left);
     font-family:var(--font-mono);
     font-weight:var(--ref-weight,400);
     font-style:var(--ref-style,normal);
     font-size:var(--ref-size,8pt);
+    text-transform:var(--ref-case,none);
     color:var(--steel-soft);
   }
-  .etq-label .prix{
+  .etq-label .fld-prix{
+    display:var(--prix-show,block);
+    left:var(--prix-x,50%); top:var(--prix-y,72%); width:var(--prix-w,45%);
+    text-align:var(--prix-align,right);
     font-family:var(--font-mono);
     font-weight:var(--prix-weight,700);
     font-style:var(--prix-style,normal);
     font-size:var(--prix-size,9pt);
+    text-transform:var(--prix-case,none);
     color:var(--ink);
   }
   .etq-label.empty{border-style:dashed;background:transparent;}
+  .etq-label.empty > *{display:none!important;}
+
+  .etq-footer{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    margin-top:30px;padding-top:14px;border-top:1px solid #4a5057;
+    font-family:var(--font-mono);font-size:10.5px;color:#8b9198;letter-spacing:.05em;
+  }
+  .etq-footer button{
+    background:none;border:1px solid #565c63;color:#8b9198;font-family:var(--font-mono);
+    font-size:10.5px;padding:5px 11px;cursor:pointer;letter-spacing:.05em;
+  }
+  .etq-footer button:hover{border-color:var(--safety);color:#fff;}
+  @media print{ .etq-footer{display:none!important;} }
 
   .etq-empty-state{
     color:#c7ccd1;text-align:center;padding:60px 20px;font-family:var(--font-mono);font-size:13px;
@@ -264,14 +345,166 @@
     .etq-header,.etq-config,.etq-form,.etq-bulk,.etq-toolbar{display:none!important;}
   }
 
+  /* ---------- SELECTION DE PROFIL (facon Netflix) ---------- */
+  #profile-screen{
+    position:fixed;inset:0;z-index:1100;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255,106,26,.10) 0%, transparent 55%),
+      radial-gradient(circle at 50% 40%, #23272c 0%, #121517 70%);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    padding:30px 20px;overflow:auto;
+    transition:opacity .45s ease, visibility .45s ease;
+  }
+  #profile-screen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+  .pf-eyebrow{
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--safety);margin:0 0 14px;opacity:0;animation:fadeUp .5s ease .1s forwards;
+  }
+  .pf-head{
+    font-family:var(--font-display);font-weight:700;color:#fff;margin:0 0 42px;
+    font-size:clamp(30px,5.2vw,56px);letter-spacing:.01em;text-align:center;
+    opacity:0;animation:fadeUp .6s ease .2s forwards;
+  }
+  .pf-grid{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;max-width:1000px;}
+  .pf-card{
+    background:none;border:none;padding:0;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:14px;
+    opacity:0;animation:pfPop .5s cubic-bezier(.2,1.3,.4,1) forwards;
+  }
+  @keyframes pfPop{ from{opacity:0;transform:translateY(16px) scale(.92);} to{opacity:1;transform:none;} }
+  .pf-ava{
+    position:relative;width:clamp(104px,15vw,152px);height:clamp(104px,15vw,152px);
+    border-radius:10px;overflow:hidden;background:#2a2e33;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 0 rgba(255,106,26,0), 0 10px 26px rgba(0,0,0,.4);
+    transition:transform .25s cubic-bezier(.2,1,.3,1), box-shadow .25s ease, filter .25s ease;
+    filter:grayscale(.35) brightness(.88);
+  }
+  .pf-ava img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pf-ava .initials{
+    font-family:var(--font-display);font-weight:700;font-size:clamp(38px,6vw,58px);
+    color:#fff;letter-spacing:.02em;
+  }
+  .pf-card:hover .pf-ava, .pf-card:focus-visible .pf-ava{
+    transform:translateY(-6px) scale(1.07);
+    box-shadow:0 0 0 3px var(--pf-accent,var(--safety)), 0 18px 34px rgba(0,0,0,.5);
+    filter:none;
+  }
+  .pf-name{
+    font-family:var(--font-body);font-size:15px;color:#9aa0a6;font-weight:600;
+    letter-spacing:.02em;transition:color .2s ease;
+  }
+  .pf-card:hover .pf-name,.pf-card:focus-visible .pf-name{color:#fff;}
+  .pf-card .pf-edit{
+    position:absolute;inset:0;background:rgba(0,0,0,.55);
+    display:none;align-items:center;justify-content:center;
+    font-size:32px;color:#fff;
+  }
+  #profile-screen.managing .pf-card .pf-edit{display:flex;}
+  #profile-screen.managing .pf-ava{filter:none;}
+  .pf-card.add .pf-ava{
+    border:2px dashed #4a5057;background:transparent;filter:none;
+    font-size:44px;color:#6b7278;font-weight:300;
+  }
+  .pf-card.add:hover .pf-ava{border-color:var(--safety);color:var(--safety);box-shadow:none;transform:translateY(-4px);}
+  .pf-manage{
+    margin-top:46px;background:none;border:1.5px solid #4a5057;color:#9aa0a6;
+    font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;padding:11px 26px;cursor:pointer;
+    transition:border-color .2s ease,color .2s ease;
+    opacity:0;animation:fadeUp .5s ease .6s forwards;
+  }
+  .pf-manage:hover{border-color:#fff;color:#fff;}
+  #profile-screen.managing .pf-manage{border-color:var(--safety);color:var(--safety);}
+
+  /* editeur de profil */
+  .pf-modal{
+    position:fixed;inset:0;z-index:1200;background:rgba(10,12,14,.78);
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .pf-modal.show{display:flex;}
+  .pf-modal-box{
+    background:#1e2226;border:1px solid #3a3f44;padding:28px 30px;width:min(440px,100%);
+    animation:pfPop .35s cubic-bezier(.2,1.3,.4,1) forwards;
+  }
+  .pf-modal-box h3{
+    font-family:var(--font-display);font-weight:700;color:#fff;margin:0 0 20px;font-size:26px;
+  }
+  .pf-modal-box label{
+    display:block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:#8b9198;margin:0 0 7px;
+  }
+  .pf-modal-box input[type="text"]{
+    width:100%;background:#14171a;border:1px solid #444a50;color:#fff;
+    padding:11px 12px;font-size:14px;font-family:var(--font-body);margin-bottom:18px;
+  }
+  .pf-modal-box input[type="text"]:focus{outline:none;border-color:var(--safety);}
+  .pf-photo-row{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+  .pf-photo-prev{
+    width:68px;height:68px;border-radius:8px;overflow:hidden;background:#2a2e33;flex:none;
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    font-family:var(--font-display);font-weight:700;font-size:26px;
+  }
+  .pf-photo-prev img{width:100%;height:100%;object-fit:cover;}
+  .pf-photo-btns{display:flex;flex-direction:column;gap:8px;}
+  .pf-photo-btns button{
+    background:none;border:1px solid #4a5057;color:#c7ccd1;padding:7px 14px;
+    font-family:var(--font-body);font-size:12.5px;cursor:pointer;
+  }
+  .pf-photo-btns button:hover{border-color:var(--safety);color:#fff;}
+  .pf-colors{display:flex;gap:9px;margin-bottom:24px;}
+  .pf-colors button{
+    width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;
+  }
+  .pf-colors button.sel{border-color:#fff;}
+  .pf-modal-actions{display:flex;gap:10px;justify-content:space-between;align-items:center;}
+  .pf-modal-actions .right{display:flex;gap:10px;}
+  .pf-btn-primary{
+    background:var(--safety);border:none;color:#14171a;font-weight:700;
+    padding:11px 22px;font-size:13.5px;cursor:pointer;font-family:var(--font-body);
+  }
+  .pf-btn-primary:hover{background:#ff8544;}
+  .pf-btn-ghost{
+    background:none;border:1px solid #4a5057;color:#c7ccd1;padding:11px 20px;
+    font-size:13.5px;cursor:pointer;font-family:var(--font-body);
+  }
+  .pf-btn-ghost:hover{border-color:#fff;color:#fff;}
+  .pf-btn-danger{
+    background:none;border:1px solid var(--safety-dim);color:var(--safety);
+    padding:11px 18px;font-size:13.5px;cursor:pointer;font-family:var(--font-body);
+  }
+  .pf-btn-danger:hover{background:var(--safety);border-color:var(--safety);color:#14171a;}
+
+  /* puce de profil dans l'en-tete */
+  .etq-whoami{
+    display:flex;align-items:center;gap:9px;margin-top:8px;justify-content:flex-end;
+  }
+  .etq-whoami .mini{
+    width:26px;height:26px;border-radius:5px;overflow:hidden;background:#2a2e33;flex:none;
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    font-family:var(--font-display);font-weight:700;font-size:13px;
+  }
+  .etq-whoami .mini img{width:100%;height:100%;object-fit:cover;}
+  .etq-whoami .who{font-family:var(--font-body);font-size:13px;color:#e4e0d8;}
+  .etq-whoami button{
+    background:none;border:1px solid #565c63;color:#8b9198;font-family:var(--font-mono);
+    font-size:10.5px;padding:4px 9px;cursor:pointer;letter-spacing:.05em;
+  }
+  .etq-whoami button:hover{border-color:var(--safety);color:#fff;}
+
   /* ---------- PAGE D'ACCUEIL ---------- */
+  /* les animations attendent la selection du profil */
+  #welcome-screen{display:none;}
+  #welcome-screen.show{display:flex;}
+  #welcome-screen *{animation-play-state:paused;}
+  #welcome-screen.playing *{animation-play-state:running;}
   #welcome-screen{
     position:fixed;inset:0;z-index:1000;
     background:
       radial-gradient(circle at 30% 15%, rgba(255,106,26,.10) 0%, transparent 45%),
       radial-gradient(circle at 72% 85%, rgba(255,106,26,.06) 0%, transparent 40%),
       radial-gradient(circle at 28% 20%, #2a2e33 0%, #14171a 68%);
-    display:flex;align-items:center;justify-content:center;
+    align-items:center;justify-content:center;
     overflow:hidden;
     transition:opacity .55s ease, visibility .55s ease;
   }
@@ -496,6 +729,39 @@
 
 
 <div id="etq-root">
+  <div id="profile-screen">
+    <p class="pf-eyebrow">Mary Automobiles · APV Rouen</p>
+    <h1 class="pf-head">Qui imprime aujourd'hui ?</h1>
+    <div class="pf-grid" id="pf-grid"></div>
+    <button class="pf-manage" id="pf-manage-btn">Gérer les profils</button>
+  </div>
+
+  <div class="pf-modal" id="pf-modal">
+    <div class="pf-modal-box">
+      <h3 id="pf-modal-title">Modifier le profil</h3>
+      <label>Prénom</label>
+      <input type="text" id="pf-input-name" maxlength="18" placeholder="Olivier" />
+      <label>Photo</label>
+      <div class="pf-photo-row">
+        <div class="pf-photo-prev" id="pf-photo-prev"></div>
+        <div class="pf-photo-btns">
+          <button type="button" id="pf-photo-pick">Choisir une image…</button>
+          <button type="button" id="pf-photo-clear">Retirer la photo</button>
+        </div>
+        <input type="file" id="pf-photo-file" accept="image/*" style="display:none" />
+      </div>
+      <label>Couleur</label>
+      <div class="pf-colors" id="pf-colors"></div>
+      <div class="pf-modal-actions">
+        <button type="button" class="pf-btn-danger" id="pf-delete">Supprimer</button>
+        <div class="right">
+          <button type="button" class="pf-btn-ghost" id="pf-cancel">Annuler</button>
+          <button type="button" class="pf-btn-primary" id="pf-save">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="welcome-screen">
     <div class="welcome-grid"></div>
     <div class="welcome-stripes"></div>
@@ -512,7 +778,7 @@
           <i class="punch tl"></i><i class="punch tr"></i><i class="punch bl"></i><i class="punch br"></i>
           <div class="sheen"></div>
           <h1 class="welcome-title"><span class="line1">BIENVENUE</span><span class="line2">OLIVIER</span></h1>
-          <p class="welcome-sub">Passe une excellente journée.</p>
+          <p class="welcome-sub" id="welcome-sub">Passe une excellente journée.</p>
           <div class="welcome-meta">
             <div class="rule"></div>
             <div class="tag">Mary Automobiles · APV Rouen</div>
@@ -535,6 +801,11 @@
       <div class="etq-status" id="etq-status">
         <div><span class="dot off" id="etq-dot"></span><span id="etq-status-text">non connecté</span></div>
         <button id="etq-reconfig-btn">changer la connexion</button>
+        <div class="etq-whoami">
+          <div class="mini" id="who-mini"></div>
+          <span class="who" id="who-name"></span>
+          <button id="who-switch">changer</button>
+        </div>
       </div>
     </div>
 
@@ -595,7 +866,6 @@
         <button class="etq-clear-btn" id="etq-clear-btn">Vider tout</button>
       </div>
     </div>
-    </div>
 
     <div class="etq-sheet-wrap" id="etq-sheet-wrap">
       <div class="etq-empty-state" id="etq-empty">Connecte ton Google Sheet pour voir apparaître les étiquettes ici.</div>
@@ -604,49 +874,54 @@
     </div><!-- /panel-labels -->
 
     <div class="etq-panel" id="panel-settings">
-      <div class="etq-settings">
-        <div class="etq-setting-group">
-          <h3>Désignation</h3>
-          <div class="etq-setting-row">
-            <label><input type="checkbox" id="s-desig-bold"> Gras</label>
+
+      <div class="etq-preview-zone">
+        <div class="etq-preview-side">
+          <h3>Aperçu — taille réelle ×2</h3>
+          <p>Attrape un élément et <b>fais-le glisser</b> où tu veux sur l'étiquette. Chaque réglage s'applique d'un coup à <b>toutes</b> les étiquettes de toutes les planches.</p>
+          <div class="mini-actions">
+            <button type="button" id="s-reset">Réinitialiser</button>
+            <button type="button" id="s-copy">Copier ma mise en page</button>
+            <button type="button" id="s-paste">Coller une mise en page</button>
           </div>
-          <div class="etq-setting-row">
-            <label><input type="checkbox" id="s-desig-italic"> Italique</label>
-          </div>
-          <div class="etq-setting-row">
-            <label>Taille (pt)</label>
-            <input type="number" id="s-desig-size" min="5" max="24" step="0.5">
-          </div>
+          <p class="etq-preview-tip" id="s-copy-msg"></p>
         </div>
-        <div class="etq-setting-group">
-          <h3>Référence</h3>
-          <div class="etq-setting-row">
-            <label><input type="checkbox" id="s-ref-bold"> Gras</label>
-          </div>
-          <div class="etq-setting-row">
-            <label><input type="checkbox" id="s-ref-italic"> Italique</label>
-          </div>
-          <div class="etq-setting-row">
-            <label>Taille (pt)</label>
-            <input type="number" id="s-ref-size" min="5" max="24" step="0.5">
-          </div>
-        </div>
-        <div class="etq-setting-group">
-          <h3>Prix</h3>
-          <div class="etq-setting-row">
-            <label><input type="checkbox" id="s-prix-bold"> Gras</label>
-          </div>
-          <div class="etq-setting-row">
-            <label><input type="checkbox" id="s-prix-italic"> Italique</label>
-          </div>
-          <div class="etq-setting-row">
-            <label>Taille (pt)</label>
-            <input type="number" id="s-prix-size" min="5" max="24" step="0.5">
+        <div class="etq-preview-stage">
+          <div id="etq-preview-label" class="etq-label">
+            <div class="punch-dot"></div>
+            <div class="sep-line"></div>
+            <div class="fld fld-desig" data-f="desig">RANGEMENT BAS DE PORTE</div>
+            <div class="fld fld-ref" data-f="ref">6020080215</div>
+            <div class="fld fld-prix" data-f="prix">80,00 €</div>
           </div>
         </div>
       </div>
-      <p class="etq-setting-hint" style="padding:0 4px;">Les changements s'appliquent immédiatement sur l'onglet Étiquettes, et restent mémorisés sur cet appareil.</p>
+
+      <div class="etq-settings" id="etq-settings-grid"></div>
+
+      <div class="etq-settings" style="grid-template-columns:1fr;">
+        <div class="etq-setting-group">
+          <h3>Étiquette (général)</h3>
+          <div class="etq-setting-row">
+            <label><input type="checkbox" id="s-sep-show"> Ligne de séparation</label>
+            <span><input type="number" class="etq-setting-num" id="s-sep-y" min="0" max="100" step="1"> % du haut</span>
+          </div>
+          <div class="etq-setting-row">
+            <label><input type="checkbox" id="s-punch-show"> Pastille de perforation (coin)</label>
+          </div>
+          <div class="etq-setting-row">
+            <label><input type="checkbox" id="s-border-show"> Bordure des étiquettes à l'impression</label>
+          </div>
+        </div>
+      </div>
+
+      <p class="etq-setting-hint" style="padding:0 4px;">Tous les réglages sont propres à ton profil et mémorisés sur cet appareil. Pour donner ta mise en page à un collègue : « Copier ma mise en page », tu lui envoies le code, il fait « Coller une mise en page ».</p>
     </div><!-- /panel-settings -->
+
+    <div class="etq-footer">
+      <span id="etq-version">version 3.0 · 23/12/2026</span>
+      <button id="etq-force-refresh">Forcer la mise à jour</button>
+    </div>
 
   </div>
 </div>
@@ -656,21 +931,30 @@
   const PER_PAGE = 24;
   const COLS = 3;
   const STORE_KEY = 'appscript_url';
-  const STYLE_KEY = 'etq_style_settings';
+  const STYLE_KEY = 'etq_style_settings';     // suffixé par le profil
+  const PROFILES_KEY = 'etq_profiles';
+  const LAST_PROFILE_KEY = 'etq_last_profile';
 
   // URL préconfigurée de ton Web App Google Apps Script — connexion automatique,
   // pas besoin de la coller à chaque fois. Si elle est fausse/incomplète, corrige-la
   // une fois via "changer la connexion", elle sera alors mémorisée à sa place.
   const DEFAULT_APP_URL = 'https://script.google.com/macros/s/AKfycbwxAA6EmMeBTzC38hsnZODrmeF81TkJ7XsIZqS9myA7h4iWFxZHe2/exec';
 
+  // x / y / w sont en % de l'étiquette (70 x 37 mm) → tout est positionnable librement
   const DEFAULT_STYLES = {
-    desig: { bold: true,  italic: false, size: 9 },
-    ref:   { bold: false, italic: false, size: 8 },
-    prix:  { bold: true,  italic: false, size: 9 }
+    desig: { show:true, bold:true,  italic:false, size:9, x:4,  y:10, w:92, align:'center', upper:true  },
+    ref:   { show:true, bold:false, italic:false, size:8, x:5,  y:72, w:45, align:'left',   upper:false },
+    prix:  { show:true, bold:true,  italic:false, size:9, x:50, y:72, w:45, align:'right',  upper:false },
+    label: { sepShow:true, sepY:64, punchShow:true, borderShow:true }
   };
+
+  const FIELD_LABELS = { desig:'Désignation', ref:'Référence', prix:'Prix' };
+  const PF_COLORS = ['#ff6a1a','#3d9970','#2e86de','#b34bd4','#e0b000','#e8503a'];
 
   let appUrl = null;
   let data = [];
+  let profiles = [];
+  let currentProfile = null;
 
   const $ = (id) => document.getElementById(id);
   const statusDot = $('etq-dot');
@@ -866,9 +1150,10 @@
         if (item){
           cell.className = 'etq-label';
           cell.innerHTML =
-            '<div class="desig">' + escapeHtml(item.designation || '') + '</div>' +
-            '<div class="bottom-row"><span class="ref">' + escapeHtml(item.reference || '') + '</span>' +
-            '<span class="prix">' + fmtPrix(item.prix) + '</span></div>';
+            '<div class="punch-dot"></div><div class="sep-line"></div>' +
+            '<div class="fld fld-desig">' + escapeHtml(item.designation || '') + '</div>' +
+            '<div class="fld fld-ref">' + escapeHtml(item.reference || '') + '</div>' +
+            '<div class="fld fld-prix">' + fmtPrix(item.prix) + '</div>';
         } else {
           cell.className = 'etq-label empty';
         }
@@ -907,60 +1192,216 @@
     panelSettings.classList.add('active'); panelLabels.classList.remove('active');
   });
 
-  /* ---------- Réglages typo (appliqués en direct via variables CSS) ---------- */
+  /* ---------- Mise en page complète (position, taille, alignement…) ---------- */
   const styleFields = ['desig', 'ref', 'prix'];
+  let currentStyles = JSON.parse(JSON.stringify(DEFAULT_STYLES));
+
+  function styleKey(){
+    return STYLE_KEY + (currentProfile ? '_' + currentProfile.id : '');
+  }
+
+  function mergeDefaults(s){
+    const base = JSON.parse(JSON.stringify(DEFAULT_STYLES));
+    if (!s) return base;
+    Object.keys(base).forEach(k => {
+      if (s[k] && typeof s[k] === 'object') Object.assign(base[k], s[k]);
+    });
+    return base;
+  }
 
   function loadStyles(){
-    let s;
     try{
-      const raw = localStorage.getItem(STYLE_KEY);
-      s = raw ? JSON.parse(raw) : null;
-    }catch(e){ s = null; }
-    if (!s) s = JSON.parse(JSON.stringify(DEFAULT_STYLES));
-    return s;
+      const raw = localStorage.getItem(styleKey());
+      return mergeDefaults(raw ? JSON.parse(raw) : null);
+    }catch(e){ return mergeDefaults(null); }
+  }
+
+  function saveStyles(){
+    try{ localStorage.setItem(styleKey(), JSON.stringify(currentStyles)); }catch(e){}
   }
 
   function applyStyles(s){
     const root = document.documentElement.style;
     styleFields.forEach(f => {
-      root.setProperty('--' + f + '-weight', s[f].bold ? '700' : '400');
-      root.setProperty('--' + f + '-style', s[f].italic ? 'italic' : 'normal');
-      root.setProperty('--' + f + '-size', s[f].size + 'pt');
+      const c = s[f];
+      root.setProperty('--' + f + '-show', c.show ? 'block' : 'none');
+      root.setProperty('--' + f + '-weight', c.bold ? '700' : '400');
+      root.setProperty('--' + f + '-style', c.italic ? 'italic' : 'normal');
+      root.setProperty('--' + f + '-size', c.size + 'pt');
+      root.setProperty('--' + f + '-x', c.x + '%');
+      root.setProperty('--' + f + '-y', c.y + '%');
+      root.setProperty('--' + f + '-w', c.w + '%');
+      root.setProperty('--' + f + '-align', c.align);
+      root.setProperty('--' + f + '-case', c.upper ? 'uppercase' : 'none');
+    });
+    root.setProperty('--sep-show', s.label.sepShow ? 'block' : 'none');
+    root.setProperty('--sep-y', s.label.sepY + '%');
+    root.setProperty('--punch-show', s.label.punchShow ? 'block' : 'none');
+    root.setProperty('--paper-line', s.label.borderShow ? '#e4e0d8' : 'transparent');
+  }
+
+  // construit les 3 blocs de réglages (un par champ)
+  function buildSettingsUI(){
+    const grid = $('etq-settings-grid');
+    grid.innerHTML = '';
+    styleFields.forEach(f => {
+      const g = document.createElement('div');
+      g.className = 'etq-setting-group';
+      g.innerHTML =
+        '<h3>' + FIELD_LABELS[f] + '</h3>' +
+        '<div class="etq-setting-row"><label><input type="checkbox" id="s-'+f+'-show"> Afficher sur l\'étiquette</label></div>' +
+        '<div class="etq-setting-row"><label><input type="checkbox" id="s-'+f+'-bold"> Gras</label></div>' +
+        '<div class="etq-setting-row"><label><input type="checkbox" id="s-'+f+'-italic"> Italique</label></div>' +
+        '<div class="etq-setting-row"><label><input type="checkbox" id="s-'+f+'-upper"> MAJUSCULES</label></div>' +
+        '<div class="etq-setting-row"><label>Taille (pt)</label><input type="number" class="etq-setting-num" id="s-'+f+'-size" min="4" max="30" step="0.5"></div>' +
+        '<p class="etq-setting-sub">Position et cadrage</p>' +
+        '<div class="etq-setting-row"><label>Horizontal</label><input type="range" id="s-'+f+'-x" min="0" max="100" step="0.5"><input type="number" class="etq-setting-num" id="s-'+f+'-xn" min="0" max="100" step="0.5"></div>' +
+        '<div class="etq-setting-row"><label>Vertical</label><input type="range" id="s-'+f+'-y" min="0" max="100" step="0.5"><input type="number" class="etq-setting-num" id="s-'+f+'-yn" min="0" max="100" step="0.5"></div>' +
+        '<div class="etq-setting-row"><label>Largeur</label><input type="range" id="s-'+f+'-w" min="5" max="100" step="0.5"><input type="number" class="etq-setting-num" id="s-'+f+'-wn" min="5" max="100" step="0.5"></div>' +
+        '<div class="etq-setting-row"><label>Alignement</label><select id="s-'+f+'-align"><option value="left">Gauche</option><option value="center">Centré</option><option value="right">Droite</option></select></div>';
+      grid.appendChild(g);
     });
   }
 
   function fillStyleInputs(s){
     styleFields.forEach(f => {
-      $('s-' + f + '-bold').checked = !!s[f].bold;
-      $('s-' + f + '-italic').checked = !!s[f].italic;
-      $('s-' + f + '-size').value = s[f].size;
+      const c = s[f];
+      $('s-'+f+'-show').checked = !!c.show;
+      $('s-'+f+'-bold').checked = !!c.bold;
+      $('s-'+f+'-italic').checked = !!c.italic;
+      $('s-'+f+'-upper').checked = !!c.upper;
+      $('s-'+f+'-size').value = c.size;
+      $('s-'+f+'-x').value = c.x;  $('s-'+f+'-xn').value = c.x;
+      $('s-'+f+'-y').value = c.y;  $('s-'+f+'-yn').value = c.y;
+      $('s-'+f+'-w').value = c.w;  $('s-'+f+'-wn').value = c.w;
+      $('s-'+f+'-align').value = c.align;
+    });
+    $('s-sep-show').checked = !!s.label.sepShow;
+    $('s-sep-y').value = s.label.sepY;
+    $('s-punch-show').checked = !!s.label.punchShow;
+    $('s-border-show').checked = !!s.label.borderShow;
+  }
+
+  function commit(){ applyStyles(currentStyles); saveStyles(); }
+
+  function wireSettingsEvents(){
+    styleFields.forEach(f => {
+      const bind = (id, handler, evt) => {
+        $(id).addEventListener(evt || 'change', (e) => { handler(e); commit(); });
+      };
+      bind('s-'+f+'-show',   e => currentStyles[f].show = e.target.checked);
+      bind('s-'+f+'-bold',   e => currentStyles[f].bold = e.target.checked);
+      bind('s-'+f+'-italic', e => currentStyles[f].italic = e.target.checked);
+      bind('s-'+f+'-upper',  e => currentStyles[f].upper = e.target.checked);
+      bind('s-'+f+'-align',  e => currentStyles[f].align = e.target.value);
+      bind('s-'+f+'-size', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) currentStyles[f].size = v;
+      }, 'input');
+
+      // curseur + champ numérique synchronisés, pour x / y / largeur
+      ['x','y','w'].forEach(axis => {
+        const slider = $('s-'+f+'-'+axis);
+        const num = $('s-'+f+'-'+axis+'n');
+        const setVal = (v) => {
+          if (isNaN(v)) return;
+          currentStyles[f][axis] = v;
+          slider.value = v; num.value = v;
+          commit();
+        };
+        slider.addEventListener('input', e => setVal(parseFloat(e.target.value)));
+        num.addEventListener('input', e => setVal(parseFloat(e.target.value)));
+      });
+    });
+
+    $('s-sep-show').addEventListener('change', e => { currentStyles.label.sepShow = e.target.checked; commit(); });
+    $('s-sep-y').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      if (!isNaN(v)){ currentStyles.label.sepY = v; commit(); }
+    });
+    $('s-punch-show').addEventListener('change', e => { currentStyles.label.punchShow = e.target.checked; commit(); });
+    $('s-border-show').addEventListener('change', e => { currentStyles.label.borderShow = e.target.checked; commit(); });
+
+    $('s-reset').addEventListener('click', () => {
+      if (!confirm('Remettre la mise en page par défaut ?')) return;
+      currentStyles = JSON.parse(JSON.stringify(DEFAULT_STYLES));
+      fillStyleInputs(currentStyles); commit();
+    });
+
+    $('s-copy').addEventListener('click', async () => {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(currentStyles))));
+      try{
+        await navigator.clipboard.writeText(code);
+        $('s-copy-msg').textContent = 'Code copié — envoie-le à ton collègue.';
+      }catch(e){
+        prompt('Copie ce code et envoie-le :', code);
+      }
+      setTimeout(() => { $('s-copy-msg').textContent = ''; }, 4000);
+    });
+
+    $('s-paste').addEventListener('click', () => {
+      const code = prompt('Colle ici le code de mise en page reçu :');
+      if (!code) return;
+      try{
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+        currentStyles = mergeDefaults(parsed);
+        fillStyleInputs(currentStyles); commit();
+        $('s-copy-msg').textContent = 'Mise en page appliquée.';
+      }catch(e){
+        $('s-copy-msg').textContent = 'Code invalide.';
+      }
+      setTimeout(() => { $('s-copy-msg').textContent = ''; }, 4000);
     });
   }
 
-  let currentStyles = loadStyles();
+  // glisser-déposer des éléments sur l'aperçu
+  function wirePreviewDrag(){
+    const stageLabel = $('etq-preview-label');
+    stageLabel.querySelectorAll('.fld').forEach(el => {
+      el.addEventListener('pointerdown', (e) => {
+        const f = el.dataset.f;
+        const rect = stageLabel.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        const grabX = e.clientX - elRect.left;
+        const grabY = e.clientY - elRect.top;
+        el.setPointerCapture(e.pointerId);
+        el.classList.add('dragging');
+
+        const move = (ev) => {
+          let x = ((ev.clientX - grabX - rect.left) / rect.width) * 100;
+          let y = ((ev.clientY - grabY - rect.top) / rect.height) * 100;
+          x = Math.max(0, Math.min(100 - currentStyles[f].w, x));
+          y = Math.max(0, Math.min(99, y));
+          currentStyles[f].x = Math.round(x * 2) / 2;
+          currentStyles[f].y = Math.round(y * 2) / 2;
+          $('s-'+f+'-x').value = currentStyles[f].x; $('s-'+f+'-xn').value = currentStyles[f].x;
+          $('s-'+f+'-y').value = currentStyles[f].y; $('s-'+f+'-yn').value = currentStyles[f].y;
+          applyStyles(currentStyles);
+        };
+        const up = () => {
+          el.classList.remove('dragging');
+          el.removeEventListener('pointermove', move);
+          el.removeEventListener('pointerup', up);
+          saveStyles();
+        };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', up);
+        e.preventDefault();
+      });
+    });
+  }
+
+  function initStylesForProfile(){
+    currentStyles = loadStyles();
+    fillStyleInputs(currentStyles);
+    applyStyles(currentStyles);
+  }
+
+  buildSettingsUI();
+  wireSettingsEvents();
+  wirePreviewDrag();
   applyStyles(currentStyles);
   fillStyleInputs(currentStyles);
-
-  styleFields.forEach(f => {
-    $('s-' + f + '-bold').addEventListener('change', (e) => {
-      currentStyles[f].bold = e.target.checked;
-      applyStyles(currentStyles);
-      localStorage.setItem(STYLE_KEY, JSON.stringify(currentStyles));
-    });
-    $('s-' + f + '-italic').addEventListener('change', (e) => {
-      currentStyles[f].italic = e.target.checked;
-      applyStyles(currentStyles);
-      localStorage.setItem(STYLE_KEY, JSON.stringify(currentStyles));
-    });
-    $('s-' + f + '-size').addEventListener('input', (e) => {
-      const v = parseFloat(e.target.value);
-      if (!isNaN(v) && v > 0){
-        currentStyles[f].size = v;
-        applyStyles(currentStyles);
-        localStorage.setItem(STYLE_KEY, JSON.stringify(currentStyles));
-      }
-    });
-  });
 
   const bulkBody = $('bulk-body');
   const bulkToggleBtn = $('bulk-toggle-btn');
@@ -1077,6 +1518,232 @@
   $('welcome-enter').addEventListener('click', () => {
     welcomeScreen.classList.add('hide');
   });
+
+  /* ---------- Profils (façon Netflix) ---------- */
+  const profileScreen = $('profile-screen');
+  const pfGrid = $('pf-grid');
+  const pfModal = $('pf-modal');
+  let editingId = null;      // id du profil en cours d'édition, ou null pour un nouveau
+  let draftAvatar = null;
+  let draftColor = PF_COLORS[0];
+
+  const GREETINGS = [
+    'Passe une excellente journée.',
+    'Bonne journée au magasin !',
+    'Que les planches soient avec toi.',
+    'Allez, on imprime du propre.',
+    'Belle journée à toi.',
+    'Prêt à étiqueter ?'
+  ];
+
+  function loadProfiles(){
+    try{
+      const raw = localStorage.getItem(PROFILES_KEY);
+      const p = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(p) && p.length) return p;
+    }catch(e){}
+    return [
+      { id:'p1', name:'Olivier', color:PF_COLORS[0], avatar:null },
+      { id:'p2', name:'William', color:PF_COLORS[2], avatar:null },
+      { id:'p3', name:'Yann',    color:PF_COLORS[1], avatar:null }
+    ];
+  }
+
+  function saveProfiles(){
+    try{ localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); }catch(e){}
+  }
+
+  function initials(name){
+    return (name || '?').trim().charAt(0).toUpperCase();
+  }
+
+  function avatarInner(p, cls){
+    return p.avatar
+      ? '<img src="' + p.avatar + '" alt="">'
+      : '<span class="' + (cls || 'initials') + '">' + escapeHtml(initials(p.name)) + '</span>';
+  }
+
+  function renderProfiles(){
+    pfGrid.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    profiles.forEach((p, i) => {
+      const card = document.createElement('button');
+      card.className = 'pf-card';
+      card.style.animationDelay = (0.3 + i * 0.08) + 's';
+      card.innerHTML =
+        '<div class="pf-ava" style="--pf-accent:' + p.color + ';' +
+          (p.avatar ? '' : 'background:' + p.color + '33;') + '">' +
+          avatarInner(p) +
+          '<span class="pf-edit">✎</span>' +
+        '</div>' +
+        '<span class="pf-name">' + escapeHtml(p.name) + '</span>';
+      card.addEventListener('click', () => {
+        if (profileScreen.classList.contains('managing')) openProfileEditor(p.id);
+        else chooseProfile(p.id);
+      });
+      frag.appendChild(card);
+    });
+
+    if (profiles.length < 8){
+      const add = document.createElement('button');
+      add.className = 'pf-card add';
+      add.style.animationDelay = (0.3 + profiles.length * 0.08) + 's';
+      add.innerHTML = '<div class="pf-ava">+</div><span class="pf-name">Ajouter</span>';
+      add.addEventListener('click', () => openProfileEditor(null));
+      frag.appendChild(add);
+    }
+    pfGrid.appendChild(frag);
+  }
+
+  function chooseProfile(id){
+    currentProfile = profiles.find(p => p.id === id) || profiles[0];
+    try{ localStorage.setItem(LAST_PROFILE_KEY, currentProfile.id); }catch(e){}
+
+    // en-tête
+    $('who-name').textContent = currentProfile.name;
+    const mini = $('who-mini');
+    mini.innerHTML = avatarInner(currentProfile, 'ini');
+    mini.style.background = currentProfile.avatar ? 'transparent' : currentProfile.color;
+
+    // la mise en page est propre à chaque profil
+    initStylesForProfile();
+
+    // écran d'accueil personnalisé
+    document.querySelector('.welcome-title .line2').textContent = currentProfile.name.toUpperCase();
+    $('welcome-sub').textContent = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+
+    profileScreen.classList.add('hide');
+    welcomeScreen.classList.remove('hide');
+    welcomeScreen.classList.add('show');
+    // relance l'animation du tampon à chaque entrée
+    requestAnimationFrame(() => {
+      welcomeScreen.classList.remove('playing');
+      void welcomeScreen.offsetWidth;
+      welcomeScreen.classList.add('playing');
+    });
+  }
+
+  function openProfileEditor(id){
+    editingId = id;
+    const p = id ? profiles.find(x => x.id === id) : null;
+    $('pf-modal-title').textContent = p ? 'Modifier le profil' : 'Nouveau profil';
+    $('pf-input-name').value = p ? p.name : '';
+    draftAvatar = p ? p.avatar : null;
+    draftColor = p ? p.color : PF_COLORS[profiles.length % PF_COLORS.length];
+    $('pf-delete').style.display = (p && profiles.length > 1) ? 'inline-block' : 'none';
+    renderColorChoices();
+    renderPhotoPreview();
+    pfModal.classList.add('show');
+    $('pf-input-name').focus();
+  }
+
+  function renderColorChoices(){
+    const host = $('pf-colors');
+    host.innerHTML = '';
+    PF_COLORS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.background = c;
+      if (c === draftColor) b.className = 'sel';
+      b.addEventListener('click', () => { draftColor = c; renderColorChoices(); renderPhotoPreview(); });
+      host.appendChild(b);
+    });
+  }
+
+  function renderPhotoPreview(){
+    const prev = $('pf-photo-prev');
+    const name = $('pf-input-name').value || '?';
+    if (draftAvatar){
+      prev.innerHTML = '<img src="' + draftAvatar + '" alt="">';
+      prev.style.background = 'transparent';
+    } else {
+      prev.textContent = initials(name);
+      prev.style.background = draftColor;
+    }
+  }
+
+  $('pf-input-name').addEventListener('input', renderPhotoPreview);
+
+  $('pf-photo-pick').addEventListener('click', () => $('pf-photo-file').click());
+  $('pf-photo-clear').addEventListener('click', () => { draftAvatar = null; renderPhotoPreview(); });
+
+  $('pf-photo-file').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      // redimensionne en 240px carré pour ne pas saturer le stockage du navigateur
+      const img = new Image();
+      img.onload = () => {
+        const S = 240;
+        const canvas = document.createElement('canvas');
+        canvas.width = S; canvas.height = S;
+        const ctx = canvas.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+        draftAvatar = canvas.toDataURL('image/jpeg', 0.82);
+        renderPhotoPreview();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  $('pf-cancel').addEventListener('click', () => pfModal.classList.remove('show'));
+  pfModal.addEventListener('click', (e) => { if (e.target === pfModal) pfModal.classList.remove('show'); });
+
+  $('pf-save').addEventListener('click', () => {
+    const name = $('pf-input-name').value.trim();
+    if (!name){ $('pf-input-name').focus(); return; }
+    if (editingId){
+      const p = profiles.find(x => x.id === editingId);
+      p.name = name; p.color = draftColor; p.avatar = draftAvatar;
+      if (currentProfile && currentProfile.id === p.id){
+        $('who-name').textContent = p.name;
+        const mini = $('who-mini');
+        mini.innerHTML = avatarInner(p, 'ini');
+        mini.style.background = p.avatar ? 'transparent' : p.color;
+      }
+    } else {
+      profiles.push({ id:'p' + Date.now(), name, color:draftColor, avatar:draftAvatar });
+    }
+    saveProfiles();
+    renderProfiles();
+    pfModal.classList.remove('show');
+  });
+
+  $('pf-delete').addEventListener('click', () => {
+    if (!editingId) return;
+    const p = profiles.find(x => x.id === editingId);
+    if (!confirm('Supprimer le profil de ' + p.name + ' ? Sa mise en page sera perdue.')) return;
+    profiles = profiles.filter(x => x.id !== editingId);
+    try{ localStorage.removeItem(STYLE_KEY + '_' + editingId); }catch(e){}
+    saveProfiles();
+    renderProfiles();
+    pfModal.classList.remove('show');
+  });
+
+  $('pf-manage-btn').addEventListener('click', () => {
+    const on = profileScreen.classList.toggle('managing');
+    $('pf-manage-btn').textContent = on ? 'Terminer' : 'Gérer les profils';
+  });
+
+  $('who-switch').addEventListener('click', () => {
+    profileScreen.classList.remove('hide', 'managing');
+    $('pf-manage-btn').textContent = 'Gérer les profils';
+    welcomeScreen.classList.remove('show', 'playing');
+  });
+
+  // rechargement en contournant le cache du navigateur (après une mise à jour sur GitHub)
+  $('etq-force-refresh').addEventListener('click', () => {
+    const u = new URL(window.location.href);
+    u.searchParams.set('v', Date.now());
+    window.location.replace(u.toString());
+  });
+
+  profiles = loadProfiles();
+  renderProfiles();
 
   loadUrl();
 })();
